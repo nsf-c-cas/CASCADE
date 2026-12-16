@@ -35,3 +35,7 @@ async def test_host_origin_allowlists_and_endpoint_path(store, monkeypatch):
             assert (await client.get("/healthz", headers={"Origin": "https://allowed.test"})).status_code == 200
             assert (await client.get("/mcp", headers={"Origin": "https://evil.test"})).status_code == 403
             assert (await client.get("/healthz", headers={"Host": "evil.test"})).status_code == 400
+            assert (await client.get("/readyz")).status_code == 200
+            (store.root / ".worker.json").unlink()
+            assert (await client.get("/healthz")).status_code == 200
+            assert (await client.get("/readyz")).status_code == 503

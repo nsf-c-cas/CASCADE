@@ -44,6 +44,8 @@ services:
       MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-http://localhost}
     networks: [default, proxy]
     command: [/opt/control/bin/python, -m, cascade_mcp.server]
+    # Host autoheal timer (mcp-infra/scripts/autoheal.py) restarts it when unhealthy. Never label workers.
+    labels: {c-cas.autoheal: "true"}
     healthcheck:
       test: [CMD, /opt/control/bin/python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=3)"]
       interval: 15s
@@ -66,6 +68,8 @@ services:
     command: [/opt/control/bin/python, -m, cascade_mcp.worker]
     cpus: ${WORKER_CPUS:-2}
     mem_limit: ${WORKER_MEMORY:-4g}
+    # Equal to mem_limit: no swap, so an over-limit worker is OOM-killed instead of thrashing host swap.
+    memswap_limit: ${WORKER_MEMORY:-4g}
     stop_grace_period: 30s
 
   cascade-maintenance:
@@ -76,6 +80,7 @@ services:
     image: redis:7.4.6-alpine@sha256:3b73847e72874be07e6657b129a94761662b79bc0f679273757d4218573b2a98
     restart: unless-stopped
     command: [redis-server, --appendonly, 'yes']
+    labels: {c-cas.autoheal: "true"}
     volumes: [redis-data:/data]
     networks: [default]
     healthcheck:

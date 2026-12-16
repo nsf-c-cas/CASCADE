@@ -1,6 +1,6 @@
 # CASCADE MCP: runtime and scientific details
 
-Use [README.md](README.md) for commands and [DEPLOY_EC2.md](DEPLOY_EC2.md) for production.
+Use [README.md](README.md) for commands and [DEPLOY_EC2.md](../../mcp-infra/docs/DEPLOY_EC2.md) for production.
 
 ## Deployment model
 

@@ -83,6 +83,11 @@ def create_server(cfg=None, service=None):
 
     @mcp.custom_route("/healthz", methods=["GET"])
     async def health(_):
+        # Liveness only: dependency state must not trigger container restarts.
+        return JSONResponse({"alive": True})
+
+    @mcp.custom_route("/readyz", methods=["GET"])
+    async def ready(_):
         try:
             store.ready()
             return JSONResponse({"ready": True})

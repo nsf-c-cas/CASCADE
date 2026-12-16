@@ -3,7 +3,7 @@
 Run from `CASCADE/mcp/`. Requires Docker with Compose v2; application images target
 `linux/amd64`. Source: `src/cascade_mcp/`; utilities: `scripts/`; tests: `tests/`.
 
-- [EC2 deployment](DEPLOY_EC2.md)
+- [EC2 deployment](../../mcp-infra/docs/DEPLOY_EC2.md)
 - [Runtime and scientific details](README_details.md)
 - [Shared Nginx setup](../../mcp-infra/README.md)
 
@@ -38,7 +38,8 @@ One multi-stage `Dockerfile` builds both runtimes and generates provenance autom
 No image inspection, manual manifest command, pinning, or `.env.images` is needed.
 Old `CASCADE_LEGACY_IMAGE`/image-ID settings are ignored; stop passing `.env.images`.
 
-Wait for `cascade-mcp` to become healthy. Register
+Wait for `cascade-mcp` to become healthy. Docker health is liveness (`/healthz`);
+worker/Redis/disk readiness is `/readyz` (503 until ready). Register
 `https://YOUR_NGROK_DOMAIN/cascade/mcp` in the MCP client. Note that `Authentication` option should be set to `No Authentication`, not `OAuth`. Application ports remain private.
 Tools: `submit_analysis`, `get_job_status`, `get_job_result`, `cancel_job`.
 Submit one SMILES with `nuclei=["1H"]` or `["13C"]`; preserve `request_id` across retries.
